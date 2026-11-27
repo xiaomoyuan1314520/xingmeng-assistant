@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星梦智能助手 · 主页面</title>
+<style>
+  :root{
+    --bg-0:#040711; --bg-1:#070d1d;
+    --cyan:#46e0ff; --violet:#7c5cff; --pink:#ff5cd8;
+    --txt:#e8eeff; --txt-2:#93a1c7; --txt-3:#5f6f96;
+    --card:rgba(148,184,255,.06); --line:rgba(120,180,255,.18);
+    --line-hi:rgba(70,224,255,.55);
+    --grad:linear-gradient(135deg,#46e0ff 0%,#7c5cff 100%);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:"Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;color:var(--txt);
+    background:var(--bg-0);min-width:1280px;min-height:100vh}
+  .space{position:fixed;inset:0;z-index:0;overflow:hidden;
+    background:
+      radial-gradient(1200px 800px at 18% 20%,rgba(124,92,255,.22),transparent 60%),
+      radial-gradient(1100px 700px at 85% 75%,rgba(70,224,255,.16),transparent 55%),
+      radial-gradient(900px 600px at 70% 15%,rgba(255,92,216,.10),transparent 55%),
+      linear-gradient(180deg,var(--bg-1) 0%,var(--bg-0) 100%);}
+  .space::before{content:"";position:absolute;inset:0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 30%,#fff,transparent),
+      radial-gradient(1px 1px at 28% 62%,#cfe4ff,transparent),
+      radial-gradient(1.5px 1.5px at 45% 18%,#fff,transparent),
+      radial-gradient(1px 1px at 60% 48%,#b7d8ff,transparent),
+      radial-gradient(2px 2px at 72% 26%,#fff,transparent),
+      radial-gradient(1px 1px at 84% 58%,#cfe4ff,transparent),
+      radial-gradient(1.5px 1.5px at 90% 34%,#fff,transparent),
+      radial-gradient(1px 1px at 8% 78%,#b7d8ff,transparent),
+      radial-gradient(1.5px 1.5px at 36% 86%,#fff,transparent),
+      radial-gradient(1px 1px at 55% 74%,#cfe4ff,transparent);
+    opacity:.7;animation:twinkle 5s ease-in-out infinite alternate;}
+  @keyframes twinkle{from{opacity:.4}to{opacity:.9}}
+
+  nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;
+    padding:22px 56px;border-bottom:1px solid var(--line);
+    background:rgba(4,7,17,.55);backdrop-filter:blur(14px)}
+  .nav-left{display:flex;align-items:center;gap:14px}
+  .nav-left .mark{width:40px;height:40px;border-radius:12px;background:var(--grad);
+    display:flex;align-items:center;justify-content:center;font-size:20px;
+    box-shadow:0 0 22px rgba(70,224,255,.4)}
+  .nav-left .name{font-size:18px;font-weight:700;letter-spacing:2px}
+  .nav-right{display:flex;align-items:center;gap:18px}
+  .user-chip{display:flex;align-items:center;gap:10px;padding:9px 18px;border-radius:13px;
+    border:1px solid var(--line);background:var(--card);font-size:14px;color:var(--txt-2)}
+  .user-chip .avatar{width:28px;height:28px;border-radius:50%;background:var(--grad);
+    display:flex;align-items:center;justify-content:center;color:#040711;font-weight:700;font-size:13px}
+  .nav-link{font-size:14px;color:var(--txt-2);cursor:pointer;text-decoration:none;
+    display:flex;align-items:center;gap:7px;transition:.2s}
+  .nav-link:hover{color:var(--cyan)}
+  .btn-logout{padding:9px 18px;border-radius:13px;border:1px solid rgba(255,92,150,.35);
+    background:rgba(255,92,150,.08);color:#ff8fb0;font-size:14px;cursor:pointer;font-family:inherit;transition:.2s}
+  .btn-logout:hover{background:rgba(255,92,150,.16)}
+
+  main{position:relative;z-index:1;min-height:calc(100vh - 85px);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 56px}
+  .hero{text-align:center;margin-bottom:56px}
+  .hero .kicker{font-size:13px;letter-spacing:8px;color:var(--cyan);margin-bottom:20px}
+  .hero h1{font-size:56px;font-weight:900;letter-spacing:6px;line-height:1.2}
+  .hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{margin-top:20px;font-size:16px;color:var(--txt-2);letter-spacing:1px}
+
+  .cards{display:grid;grid-template-columns:repeat(2,minmax(360px,460px));gap:36px}
+  .func-card{position:relative;border:1px solid var(--line);border-radius:28px;overflow:hidden;
+    padding:44px 40px;background:linear-gradient(160deg,rgba(148,184,255,.08),rgba(148,184,255,.02));
+    backdrop-filter:blur(16px);cursor:pointer;transition:.3s;text-decoration:none;color:var(--txt);
+    box-shadow:0 24px 70px rgba(0,0,0,.4)}
+  .func-card::before{content:"";position:absolute;inset:0;opacity:0;transition:.3s;
+    background:radial-gradient(400px 260px at 50% 0%,rgba(70,224,255,.14),transparent 70%)}
+  .func-card:hover{transform:translateY(-8px);border-color:var(--line-hi);
+    box-shadow:0 34px 90px rgba(70,224,255,.18)}
+  .func-card:hover::before{opacity:1}
+  .func-card .icon{width:68px;height:68px;border-radius:20px;display:flex;align-items:center;justify-content:center;
+    font-size:32px;margin-bottom:26px;border:1px solid var(--line)}
+  .func-card.star .icon{background:rgba(70,224,255,.1);color:var(--cyan)}
+  .func-card.dream .icon{background:rgba(124,92,255,.12);color:var(--violet)}
+  .func-card h2{font-size:26px;font-weight:700;letter-spacing:3px;margin-bottom:14px}
+  .func-card p{font-size:14px;color:var(--txt-2);line-height:1.9}
+  .func-card .go{margin-top:26px;display:flex;align-items:center;gap:10px;font-size:14px;color:var(--cyan);letter-spacing:2px}
+  .func-card .go span{transition:.2s}
+  .func-card:hover .go span{transform:translateX(6px)}
+
+  .history-entry{margin-top:48px;display:flex;align-items:center;gap:12px;cursor:pointer;
+    color:var(--txt-2);font-size:15px;padding:14px 30px;border:1px dashed var(--line);border-radius:16px;transition:.2s}
+  .history-entry:hover{color:var(--cyan);border-color:var(--line-hi)}
+
+  .btn-key{padding:9px 18px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--txt-2);font-size:14px;cursor:pointer;font-family:inherit;transition:.2s}
+  .btn-key:hover{color:var(--cyan);border-color:var(--line-hi)}
+
+  .modal-mask{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center}
+  .modal-mask.show{display:flex}
+  .modal{width:460px;border:1px solid var(--line-hi);border-radius:22px;background:linear-gradient(160deg,#0a1128,#070d1d);padding:32px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .modal h3{font-size:20px;font-weight:700;letter-spacing:2px;margin-bottom:6px}
+  .modal .sub{font-size:13px;color:var(--txt-2);line-height:1.7;margin-bottom:20px}
+  .modal .key-status{font-size:13px;color:var(--cyan);margin-bottom:14px;padding:10px 14px;border-radius:11px;border:1px solid var(--line);background:var(--card)}
+  .modal input{width:100%;height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:rgba(148,184,255,.05);color:var(--txt);font-size:14px;font-family:inherit;outline:none}
+  .modal input:focus{border-color:var(--line-hi)}
+  .modal .m-actions{margin-top:20px;display:flex;gap:12px;justify-content:flex-end}
+  .modal .m-btn{padding:11px 22px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:14px;cursor:pointer;font-family:inherit}
+  .modal .m-btn.primary{background:var(--grad);color:#040711;border:0;font-weight:700}
+</style>
+</head>
+<body>
+<div class="space"></div>
+
+<nav>
+  <div class="nav-left">
+    <div class="mark">✦</div>
+    <div class="name">星梦智能助手</div>
+  </div>
+  <div class="nav-right">
+    <a class="nav-link" href="history.html">◷ 历史记录</a>
+    <button class="btn-key" onclick="openApiKeyModal()">⚙ API Key</button>
+    <div class="user-chip"><div class="avatar" id="avatar">?</div><span id="username">加载中…</span></div>
+    <button class="btn-logout" onclick="doLogout()">退出登录</button>
+  </div>
+</nav>
+
+<main>
+  <div class="hero">
+    <div class="kicker">STARDREAM ORACLE</div>
+    <h1>星梦<em>智能助手</em></h1>
+    <p>选择一项探索方向，开启属于你的星辰与梦境解读</p>
+  </div>
+
+  <div class="cards">
+    <a class="func-card star" href="zodiac.html">
+      <div class="icon">♈</div>
+      <h2>星座分析</h2>
+      <p>填写出生信息，按出生日期推算星座类型，生成性格特点、近期运势与幸运指引。</p>
+      <div class="go">进入分析 <span>→</span></div>
+    </a>
+    <a class="func-card dream" href="dream.html">
+      <div class="icon">☾</div>
+      <h2>周公解梦</h2>
+      <p>描述梦境场景与当下状态，获取梦境核心寓意、多维解读与现实生活建议。</p>
+      <div class="go">进入解梦 <span>→</span></div>
+    </a>
+  </div>
+
+  <div class="history-entry" onclick="location.href='history.html'">◷ 查看我的历史分析记录</div>
+</main>
+
+<div class="modal-mask" id="apiKeyMask">
+  <div class="modal">
+    <h3>设置 DeepSeek API Key</h3>
+    <p class="sub">使用你自己的 DeepSeek API Key 来运行分析，不占用开发者的 key，可无限次使用。</p>
+    <div class="key-status" id="apiKeyStatus">加载中…</div>
+    <input type="password" id="apiKeyInput" placeholder="sk-... 粘贴你的 DeepSeek API Key">
+    <div class="m-actions">
+      <button class="m-btn" onclick="closeApiKeyModal()">取消</button>
+      <button class="m-btn primary" onclick="saveApiKey()">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_BASE = '';
+const $ = id => document.getElementById(id);
+
+/* 渲染用户名到顶栏 */
+function renderUser(name){
+  $('username').textContent = name || '未登录';
+  $('avatar').textContent = (name || '?').charAt(0).toUpperCase();
+}
+
+/* 校验登录态：无 token 跳登录页，有 token 用本地数据先渲染再异步校验 */
+function checkAuth(){
+  const token = localStorage.getItem('token');
+  if (!token){
+    location.href = 'index.html?redirect=' + encodeURIComponent(location.href);
+    return;
+  }
+  const localName = localStorage.getItem('username');
+  if (localName) renderUser(localName);
+  verifyMe(token);
+}
+
+/* 调 me 接口校验 token 有效性 */
+async function verifyMe(token){
+  try {
+    const res = await fetch(`${API_BASE}/api/auth/me`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    const json = await res.json();
+    if (json.code === 0){
+      renderUser(json.data.username);
+      localStorage.setItem('username', json.data.username);
+    } else if (json.code === 401){
+      doLogout(false); // token 失效，静默退出
+    }
+  } catch (e) {
+    /* 后端未启动等网络异常：保留本地展示，不强制跳转 */
+  }
+}
+
+/* 退出登录：调接口（尽力而为）+ 清本地 token + 跳登录页 */
+async function doLogout(confirmFirst = true){
+  if (confirmFirst && !confirm('确定要退出登录吗？')) return;
+  const token = localStorage.getItem('token');
+  if (token){
+    try {
+      await fetch(`${API_BASE}/api/auth/logout`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+    } catch (e) { /* 忽略接口失败 */ }
+  }
+  localStorage.removeItem('token');
+  localStorage.removeItem('username');
+  location.href = 'index.html';
+}
+
+checkAuth();
+
+/* ===== API Key 设置 ===== */
+function openApiKeyModal(){
+  $('apiKeyMask').classList.add('show');
+  $('apiKeyInput').value = '';
+  loadApiKeyStatus();
+}
+function closeApiKeyModal(){
+  $('apiKeyMask').classList.remove('show');
+}
+async function loadApiKeyStatus(){
+  const token = localStorage.getItem('token');
+  try {
+    const res = await fetch(`${API_BASE}/api/auth/api-key`, { headers: { 'Authorization': `Bearer ${token}` } });
+    const json = await res.json();
+    if (json.code === 0 && json.data.has_key){
+      $('apiKeyStatus').textContent = '已设置 · ' + json.data.masked;
+    } else {
+      $('apiKeyStatus').textContent = '尚未设置 API Key';
+    }
+  } catch (e) { $('apiKeyStatus').textContent = '状态获取失败'; }
+}
+async function saveApiKey(){
+  const token = localStorage.getItem('token');
+  const key = $('apiKeyInput').value.trim();
+  if (!key){ alert('请输入 API Key'); return; }
+  try {
+    const res = await fetch(`${API_BASE}/api/auth/api-key`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      body: JSON.stringify({ api_key: key })
+    });
+    const json = await res.json();
+    if (json.code === 0){
+      alert('API Key 已保存');
+      closeApiKeyModal();
+    } else {
+      alert(json.message || '保存失败');
+    }
+  } catch (e) { alert('网络异常，保存失败'); }
+}
+</script>
+</body>
+</html>

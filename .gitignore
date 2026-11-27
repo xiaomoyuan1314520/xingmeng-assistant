@@ -1,0 +1,21 @@
+# 环境变量（含真实 API Key，禁止上传到 Git 仓库）
+.env
+
+# 数据库文件（本地数据，不上传）
+*.db
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 本机 Claude Code 项目配置
+.claude/
+
+# 系统 / 编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+xingmeng-assistant/

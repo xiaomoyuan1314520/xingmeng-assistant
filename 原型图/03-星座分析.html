@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星梦智能助手 · 星座分析</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Orbitron:wght@500;700;900&display=swap">
+<style>
+  :root{
+    --bg-0:#040711; --bg-1:#070d1d;
+    --cyan:#46e0ff; --violet:#7c5cff; --pink:#ff5cd8;
+    --txt:#e8eeff; --txt-2:#93a1c7; --txt-3:#5f6f96;
+    --card:rgba(148,184,255,.06); --line:rgba(120,180,255,.18);
+    --line-hi:rgba(70,224,255,.55);
+    --grad:linear-gradient(135deg,#46e0ff 0%,#7c5cff 100%);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:"Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;color:var(--txt);
+    background:var(--bg-0);min-width:1280px;min-height:100vh}
+  .space{position:fixed;inset:0;z-index:0;overflow:hidden;
+    background:
+      radial-gradient(1200px 800px at 18% 20%,rgba(124,92,255,.22),transparent 60%),
+      radial-gradient(1100px 700px at 85% 75%,rgba(70,224,255,.16),transparent 55%),
+      linear-gradient(180deg,var(--bg-1) 0%,var(--bg-0) 100%);}
+  .space::before{content:"";position:absolute;inset:0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 30%,#fff,transparent),
+      radial-gradient(1px 1px at 28% 62%,#cfe4ff,transparent),
+      radial-gradient(1.5px 1.5px at 45% 18%,#fff,transparent),
+      radial-gradient(1px 1px at 60% 48%,#b7d8ff,transparent),
+      radial-gradient(2px 2px at 72% 26%,#fff,transparent),
+      radial-gradient(1px 1px at 84% 58%,#cfe4ff,transparent),
+      radial-gradient(1.5px 1.5px at 90% 34%,#fff,transparent),
+      radial-gradient(1px 1px at 8% 78%,#b7d8ff,transparent),
+      radial-gradient(1.5px 1.5px at 36% 86%,#fff,transparent),
+      radial-gradient(1px 1px at 55% 74%,#cfe4ff,transparent);
+    opacity:.7;animation:twinkle 5s ease-in-out infinite alternate;}
+  @keyframes twinkle{from{opacity:.4}to{opacity:.9}}
+
+  nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;
+    padding:22px 56px;border-bottom:1px solid var(--line);background:rgba(4,7,17,.55);backdrop-filter:blur(14px)}
+  .nav-left{display:flex;align-items:center;gap:14px}
+  .nav-left .mark{width:40px;height:40px;border-radius:12px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 0 22px rgba(70,224,255,.4)}
+  .nav-left .name{font-size:18px;font-weight:700;letter-spacing:2px}
+  .nav-left .crumb{font-size:13px;color:var(--txt-3);margin-left:14px}
+  .nav-right{display:flex;align-items:center;gap:18px}
+  .nav-link{font-size:14px;color:var(--txt-2);cursor:pointer;text-decoration:none;display:flex;align-items:center;gap:7px}
+  .nav-link:hover{color:var(--cyan)}
+  .user-chip{display:flex;align-items:center;gap:10px;padding:9px 18px;border-radius:13px;border:1px solid var(--line);background:var(--card);font-size:14px;color:var(--txt-2)}
+  .user-chip .avatar{width:28px;height:28px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;color:#040711;font-weight:700;font-size:13px}
+  .btn-logout{padding:9px 18px;border-radius:13px;border:1px solid rgba(255,92,150,.35);background:rgba(255,92,150,.08);color:#ff8fb0;font-size:14px;cursor:pointer;font-family:inherit}
+
+  main{position:relative;z-index:1;padding:40px 56px 60px;display:grid;grid-template-columns:500px 1fr;gap:36px;align-items:start}
+
+  /* ===== 表单卡片 ===== */
+  .panel{border:1px solid var(--line);border-radius:26px;background:linear-gradient(160deg,rgba(148,184,255,.07),rgba(148,184,255,.02));backdrop-filter:blur(16px);padding:36px}
+  .panel h2{font-size:22px;font-weight:700;letter-spacing:2px;margin-bottom:6px}
+  .panel .sub{font-size:13px;color:var(--txt-2);margin-bottom:28px;line-height:1.7}
+  .field{margin-bottom:20px}
+  .field label{display:block;font-size:13px;color:var(--txt-2);margin-bottom:9px;letter-spacing:1px}
+  .field label .req{color:var(--pink);margin-left:4px}
+  .field input,.field select,.field textarea{width:100%;height:50px;padding:0 16px;border-radius:14px;
+    border:1px solid var(--line);background:rgba(148,184,255,.05);color:var(--txt);font-size:15px;font-family:inherit;outline:none;transition:.25s}
+  .field select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--txt-2) 50%),linear-gradient(135deg,var(--txt-2) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 15px) 50%;background-size:5px 5px;background-repeat:no-repeat;cursor:pointer}
+  .field input::placeholder,.field textarea::placeholder{color:var(--txt-3)}
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--line-hi);background:rgba(70,224,255,.06);box-shadow:0 0 0 4px rgba(70,224,255,.12)}
+  .field select option{background:var(--bg-1);color:var(--txt)}
+  .date-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .extra-other{margin-top:12px;display:none}
+  .extra-other.show{display:block}
+  .err{font-size:12px;color:var(--pink);margin-top:7px;min-height:14px;display:block}
+  .btn-primary{width:100%;height:54px;border:0;border-radius:15px;background:var(--grad);color:#040711;
+    font-size:17px;font-weight:700;letter-spacing:4px;cursor:pointer;font-family:inherit;margin-top:12px;
+    box-shadow:0 12px 30px rgba(124,92,255,.35);transition:.25s}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 18px 40px rgba(70,224,255,.4)}
+  .tip{margin-top:18px;font-size:12px;color:var(--txt-3);line-height:1.8}
+
+  /* ===== 报告卡片 ===== */
+  .report{border:1px solid var(--line);border-radius:26px;background:linear-gradient(160deg,rgba(148,184,255,.07),rgba(148,184,255,.02));backdrop-filter:blur(16px);padding:40px;min-height:760px}
+  .report-head{display:flex;align-items:center;gap:26px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+  .report-head .sigil{width:92px;height:92px;border-radius:26px;background:radial-gradient(circle at 30% 30%,rgba(70,224,255,.25),rgba(124,92,255,.18));border:1px solid var(--line-hi);display:flex;align-items:center;justify-content:center;font-size:46px;flex:none}
+  .report-head .meta .tag{font-size:12px;letter-spacing:5px;color:var(--cyan)}
+  .report-head .meta h2{font-size:34px;font-weight:900;letter-spacing:3px;margin:8px 0 6px}
+  .report-head .meta .range{font-size:13px;color:var(--txt-2)}
+  .report-head .badge{margin-left:auto;padding:10px 20px;border-radius:14px;border:1px solid var(--line-hi);background:rgba(70,224,255,.08);font-size:13px;color:var(--cyan)}
+
+  .section{margin-top:30px}
+  .section > h3{display:flex;align-items:center;gap:11px;font-size:17px;font-weight:700;letter-spacing:2px;margin-bottom:16px}
+  .section > h3 .bar{width:4px;height:18px;border-radius:3px;background:var(--grad)}
+  .section p.para{font-size:15px;color:var(--txt-2);line-height:2}
+  .traits{display:flex;flex-wrap:wrap;gap:12px}
+  .traits span{padding:9px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:14px;color:var(--txt)}
+
+  .fortune{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .fortune .f-item{border:1px solid var(--line);border-radius:18px;padding:22px;background:rgba(148,184,255,.04)}
+  .fortune .f-item .t{font-size:14px;color:var(--cyan);margin-bottom:10px;letter-spacing:1px}
+  .fortune .f-item .lv{font-size:13px;color:var(--txt-2);margin-bottom:10px}
+  .fortune .f-item .lv i{font-style:normal;color:var(--pink)}
+  .fortune .f-item p{font-size:13px;color:var(--txt-2);line-height:1.8}
+
+  .luck{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .luck .l-item{border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;align-items:center;gap:16px;background:rgba(148,184,255,.04)}
+  .luck .swatch{width:44px;height:44px;border-radius:13px;border:1px solid rgba(255,255,255,.2)}
+  .luck .l-item .t{font-size:13px;color:var(--txt-2)}
+  .luck .l-item .v{font-size:20px;font-weight:700;margin-top:4px}
+  .advice{display:flex;flex-direction:column;gap:14px}
+  .advice .a-item{display:flex;gap:14px;font-size:14px;color:var(--txt-2);line-height:1.8}
+  .advice .a-item .n{flex:none;width:26px;height:26px;border-radius:9px;background:rgba(124,92,255,.15);color:var(--violet);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="space"></div>
+
+<nav>
+  <div class="nav-left">
+    <div class="mark">✦</div>
+    <div class="name">星梦智能助手</div>
+    <div class="crumb">主页面 / 星座分析</div>
+  </div>
+  <div class="nav-right">
+    <a class="nav-link" href="02-主页面.html">← 返回主页</a>
+    <a class="nav-link" href="#">◷ 历史记录</a>
+    <div class="user-chip"><div class="avatar">旅</div><span>旅行者_01</span></div>
+    <button class="btn-logout" onclick="location.href='01-登录注册.html'">退出登录</button>
+  </div>
+</nav>
+
+<main>
+  <!-- 左侧表单 -->
+  <section class="panel">
+    <h2>出生信息填写</h2>
+    <p class="sub">带 <span style="color:var(--pink)">*</span> 为必填项。星座类型由出生日期按固定规则推算，其余内容由 AI 生成。</p>
+    <form id="zodiacForm" onsubmit="return submitForm(event)">
+      <div class="field">
+        <label>出生日期<span class="req">*</span></label>
+        <div class="date-row">
+          <select id="birthYear"><option value="">年</option></select>
+          <select id="birthMonth"><option value="">月</option></select>
+          <select id="birthDay"><option value="">日</option></select>
+        </div>
+        <span class="err" id="errBirth"></span>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>出生时间<span class="req">*</span></label>
+          <select id="birthHour">
+            <option value="">请选择</option>
+            <option>0 点</option><option>1 点</option><option>2 点</option><option>3 点</option>
+            <option>4 点</option><option>5 点</option><option>6 点</option><option>7 点</option>
+            <option>8 点</option><option>9 点</option><option>10 点</option><option>11 点</option>
+            <option>12 点</option><option>13 点</option><option>14 点</option><option>15 点</option>
+            <option>16 点</option><option>17 点</option><option>18 点</option><option>19 点</option>
+            <option>20 点</option><option>21 点</option><option>22 点</option><option>23 点</option>
+            <option>不知道</option>
+          </select>
+          <span class="err" id="errHour"></span>
+        </div>
+        <div class="field">
+          <label>性别<span class="req">*</span></label>
+          <select id="gender"><option value="">请选择</option><option>男</option><option>女</option></select>
+          <span class="err" id="errGender"></span>
+        </div>
+      </div>
+      <div class="field">
+        <label>出生地点<span class="req">*</span></label>
+        <input type="text" id="birthPlace" placeholder="城市名，仅作为分析参考，不换算经纬度">
+        <span class="err" id="errPlace"></span>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>情感状态<span class="req">*</span></label>
+          <select id="emotion"><option value="">请选择</option><option>单身</option><option>恋爱</option><option>已婚</option></select>
+          <span class="err" id="errEmotion"></span>
+        </div>
+        <div class="field">
+          <label>职业身份<span class="req">*</span></label>
+          <input type="text" id="job" placeholder="自由填写，如：学生 / 设计师">
+          <span class="err" id="errJob"></span>
+        </div>
+      </div>
+      <div class="field">
+        <label>关注点<span class="req">*</span></label>
+        <select id="focus" onchange="toggleOther('focus','otherFocus')">
+          <option value="">请选择</option>
+          <option>性格</option><option>事业</option><option>感情</option><option>健康</option><option>其他</option>
+        </select>
+        <div class="extra-other" id="otherFocus">
+          <input type="text" placeholder="请自定义关注点">
+        </div>
+        <span class="err" id="errFocus"></span>
+      </div>
+      <button type="submit" class="btn-primary">生成分析报告</button>
+      <p class="tip">提交后 AI 分析需在 15 秒内返回；报告将自动保存至当前账号的历史记录。</p>
+    </form>
+  </section>
+
+  <!-- 右侧报告 -->
+  <section class="report" id="report">
+    <div class="report-head">
+      <div class="sigil">♏</div>
+      <div class="meta">
+        <div class="tag">ZODIAC REPORT</div>
+        <h2>天蝎座分析</h2>
+        <div class="range">10 月 24 日 — 11 月 22 日 · 示例报告</div>
+      </div>
+      <div class="badge">AI 已生成</div>
+    </div>
+
+    <div class="section">
+      <h3><span class="bar"></span>性格特点分析</h3>
+      <div class="traits">
+        <span>洞察力强</span><span>情感深沉</span><span>目标坚定</span><span>外冷内热</span><span>直觉敏锐</span><span>重情重义</span>
+      </div>
+      <p class="para" style="margin-top:16px">你外表沉稳克制，内心却有着强烈的感受力与探索欲。习惯先观察再行动，对在意的人与事会投入全部专注；一旦认定方向，便很难被外界动摇。这种深沉的韧性，是你最鲜明的个人标签。</p>
+    </div>
+
+    <div class="section">
+      <h3><span class="bar"></span>近期运势</h3>
+      <div class="fortune">
+        <div class="f-item">
+          <div class="t">事业</div>
+          <div class="lv">运势指数 <i>★★★★☆</i></div>
+          <p>近期适合推进沉淀已久的计划，你的判断力会在关键节点帮你避开风险，注意主动沟通成果。</p>
+        </div>
+        <div class="f-item">
+          <div class="t">感情</div>
+          <div class="lv">运势指数 <i>★★★☆☆</i></div>
+          <p>容易把情绪藏在心底，建议适度表达真实想法；已有伴者多陪伴，单身者留意身边缓慢升温的关系。</p>
+        </div>
+        <div class="f-item">
+          <div class="t">健康</div>
+          <div class="lv">运势指数 <i>★★★★☆</i></div>
+          <p>精力总体充沛，但需留意睡眠与情绪内耗，安排固定的放松时间，避免长时间紧绷。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3><span class="bar"></span>幸运指引</h3>
+      <div class="luck">
+        <div class="l-item">
+          <div class="swatch" style="background:#3b2d8f"></div>
+          <div><div class="t">幸运色</div><div class="v">深空紫</div></div>
+        </div>
+        <div class="l-item">
+          <div class="swatch" style="background:linear-gradient(135deg,#46e0ff,#7c5cff);border-radius:13px"></div>
+          <div><div class="t">幸运数字</div><div class="v">4 · 13</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3><span class="bar"></span>建议和提醒</h3>
+      <div class="advice">
+        <div class="a-item"><div class="n">1</div><span>不必凡事独自承压，适时向信任的人倾诉，能减轻情绪上的负担。</span></div>
+        <div class="a-item"><div class="n">2</div><span>事业推进中注意留出缓冲期，避免因过度投入而忽略身体信号。</span></div>
+        <div class="a-item"><div class="n">3</div><span>在关系中练习直接表达需求，你的含蓄有时会让对方误读你的心意。</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  // 填充年份 1940-2020、月、日
+  const yearSel=document.getElementById('birthYear');
+  for(let y=2020;y>=1940;y--){const o=document.createElement('option');o.value=y;o.textContent=y+' 年';yearSel.appendChild(o);}
+  const monthSel=document.getElementById('birthMonth');
+  for(let m=1;m<=12;m++){const o=document.createElement('option');o.value=m;o.textContent=m+' 月';monthSel.appendChild(o);}
+  const daySel=document.getElementById('birthDay');
+  for(let d=1;d<=31;d++){const o=document.createElement('option');o.value=d;o.textContent=d+' 日';daySel.appendChild(o);}
+
+  function toggleOther(selId,otherId){
+    const v=document.getElementById(selId).value;
+    document.getElementById(otherId).classList.toggle('show',v==='其他');
+  }
+  function setErr(id,msg){document.getElementById(id).textContent=msg||''}
+  function submitForm(e){
+    e.preventDefault();
+    let ok=true;
+    const need=(id,err,msg)=>{const v=document.getElementById(id).value;setErr(err,!v?msg:'');if(!v)ok=false;};
+    need('birthYear','errBirth','请选择完整出生日期');
+    need('birthMonth','errBirth',''); need('birthDay','errBirth','');
+    need('birthHour','errHour','请选择出生时间');
+    need('gender','errGender','请选择性别');
+    need('birthPlace','errPlace','请填写出生地点');
+    need('emotion','errEmotion','请选择情感状态');
+    need('job','errJob','请填写职业身份');
+    need('focus','errFocus','请选择关注点');
+    if(ok){alert('原型演示：校验通过，此处调用 AI 生成报告并保存历史记录。');}
+    return false;
+  }
+</script>
+</body>
+</html>

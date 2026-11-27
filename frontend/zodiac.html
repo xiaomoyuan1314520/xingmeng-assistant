@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星梦智能助手 · 星座分析</title>
+<style>
+  :root{
+    --bg-0:#040711; --bg-1:#070d1d;
+    --cyan:#46e0ff; --violet:#7c5cff; --pink:#ff5cd8;
+    --txt:#e8eeff; --txt-2:#93a1c7; --txt-3:#5f6f96;
+    --card:rgba(148,184,255,.06); --line:rgba(120,180,255,.18);
+    --line-hi:rgba(70,224,255,.55);
+    --grad:linear-gradient(135deg,#46e0ff 0%,#7c5cff 100%);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:"Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;color:var(--txt);
+    background:var(--bg-0);min-width:1280px;min-height:100vh}
+  .space{position:fixed;inset:0;z-index:0;overflow:hidden;
+    background:
+      radial-gradient(1200px 800px at 18% 20%,rgba(124,92,255,.22),transparent 60%),
+      radial-gradient(1100px 700px at 85% 75%,rgba(70,224,255,.16),transparent 55%),
+      linear-gradient(180deg,var(--bg-1) 0%,var(--bg-0) 100%);}
+  .space::before{content:"";position:absolute;inset:0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 30%,#fff,transparent),
+      radial-gradient(1px 1px at 28% 62%,#cfe4ff,transparent),
+      radial-gradient(1.5px 1.5px at 45% 18%,#fff,transparent),
+      radial-gradient(1px 1px at 60% 48%,#b7d8ff,transparent),
+      radial-gradient(2px 2px at 72% 26%,#fff,transparent),
+      radial-gradient(1px 1px at 84% 58%,#cfe4ff,transparent),
+      radial-gradient(1.5px 1.5px at 90% 34%,#fff,transparent),
+      radial-gradient(1px 1px at 8% 78%,#b7d8ff,transparent),
+      radial-gradient(1.5px 1.5px at 36% 86%,#fff,transparent),
+      radial-gradient(1px 1px at 55% 74%,#cfe4ff,transparent);
+    opacity:.7;animation:twinkle 5s ease-in-out infinite alternate;}
+  @keyframes twinkle{from{opacity:.4}to{opacity:.9}}
+
+  nav{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;
+    padding:22px 56px;border-bottom:1px solid var(--line);background:rgba(4,7,17,.55);backdrop-filter:blur(14px)}
+  .nav-left{display:flex;align-items:center;gap:14px}
+  .nav-left .mark{width:40px;height:40px;border-radius:12px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 0 22px rgba(70,224,255,.4)}
+  .nav-left .name{font-size:18px;font-weight:700;letter-spacing:2px}
+  .nav-left .crumb{font-size:13px;color:var(--txt-3);margin-left:14px}
+  .nav-right{display:flex;align-items:center;gap:18px}
+  .nav-link{font-size:14px;color:var(--txt-2);cursor:pointer;text-decoration:none;display:flex;align-items:center;gap:7px}
+  .nav-link:hover{color:var(--cyan)}
+  .user-chip{display:flex;align-items:center;gap:10px;padding:9px 18px;border-radius:13px;border:1px solid var(--line);background:var(--card);font-size:14px;color:var(--txt-2)}
+  .user-chip .avatar{width:28px;height:28px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;color:#040711;font-weight:700;font-size:13px}
+  .btn-logout{padding:9px 18px;border-radius:13px;border:1px solid rgba(255,92,150,.35);background:rgba(255,92,150,.08);color:#ff8fb0;font-size:14px;cursor:pointer;font-family:inherit}
+
+  main{position:relative;z-index:1;padding:40px 56px 60px;display:grid;grid-template-columns:500px 1fr;gap:36px;align-items:start}
+
+  .panel{border:1px solid var(--line);border-radius:26px;background:linear-gradient(160deg,rgba(148,184,255,.07),rgba(148,184,255,.02));backdrop-filter:blur(16px);padding:36px}
+  .panel h2{font-size:22px;font-weight:700;letter-spacing:2px;margin-bottom:6px}
+  .panel .sub{font-size:13px;color:var(--txt-2);margin-bottom:28px;line-height:1.7}
+  .field{margin-bottom:20px}
+  .field label{display:block;font-size:13px;color:var(--txt-2);margin-bottom:9px;letter-spacing:1px}
+  .field label .req{color:var(--pink);margin-left:4px}
+  .field input,.field select{width:100%;height:50px;padding:0 16px;border-radius:14px;
+    border:1px solid var(--line);background:rgba(148,184,255,.05);color:var(--txt);font-size:15px;font-family:inherit;outline:none;transition:.25s}
+  .field select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--txt-2) 50%),linear-gradient(135deg,var(--txt-2) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 15px) 50%;background-size:5px 5px;background-repeat:no-repeat;cursor:pointer}
+  .field input::placeholder{color:var(--txt-3)}
+  .field input:focus,.field select:focus{border-color:var(--line-hi);background:rgba(70,224,255,.06);box-shadow:0 0 0 4px rgba(70,224,255,.12)}
+  .field select option{background:var(--bg-1);color:var(--txt)}
+  .date-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .extra-other{margin-top:12px;display:none}
+  .extra-other.show{display:block}
+  .err{font-size:12px;color:var(--pink);margin-top:7px;min-height:14px;display:block}
+  .btn-primary{width:100%;height:54px;border:0;border-radius:15px;background:var(--grad);color:#040711;
+    font-size:17px;font-weight:700;letter-spacing:4px;cursor:pointer;font-family:inherit;margin-top:12px;
+    box-shadow:0 12px 30px rgba(124,92,255,.35);transition:.25s}
+  .btn-primary:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 18px 40px rgba(70,224,255,.4)}
+  .btn-primary:disabled{opacity:.6;cursor:not-allowed}
+  .tip{margin-top:18px;font-size:12px;color:var(--txt-3);line-height:1.8}
+
+  .report{border:1px solid var(--line);border-radius:26px;background:linear-gradient(160deg,rgba(148,184,255,.07),rgba(148,184,255,.02));backdrop-filter:blur(16px);padding:40px;min-height:760px}
+  .report .empty{min-height:680px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;color:var(--txt-3)}
+  .report .empty .empty-icon{font-size:48px;opacity:.5}
+  .report .empty p{font-size:14px}
+  .report-head{display:flex;align-items:center;gap:26px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+  .report-head .sigil{width:92px;height:92px;border-radius:26px;background:radial-gradient(circle at 30% 30%,rgba(70,224,255,.25),rgba(124,92,255,.18));border:1px solid var(--line-hi);display:flex;align-items:center;justify-content:center;font-size:46px;flex:none}
+  .report-head .meta .tag{font-size:12px;letter-spacing:5px;color:var(--cyan)}
+  .report-head .meta h2{font-size:34px;font-weight:900;letter-spacing:3px;margin:8px 0 6px}
+  .report-head .meta .range{font-size:13px;color:var(--txt-2)}
+  .report-head .badge{margin-left:auto;padding:10px 20px;border-radius:14px;border:1px solid var(--line-hi);background:rgba(70,224,255,.08);font-size:13px;color:var(--cyan)}
+
+  .section{margin-top:30px}
+  .section > h3{display:flex;align-items:center;gap:11px;font-size:17px;font-weight:700;letter-spacing:2px;margin-bottom:16px}
+  .section > h3 .bar{width:4px;height:18px;border-radius:3px;background:var(--grad)}
+  .section p.para{font-size:15px;color:var(--txt-2);line-height:2;margin-top:16px}
+  .traits{display:flex;flex-wrap:wrap;gap:12px}
+  .traits span{padding:9px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:14px;color:var(--txt)}
+
+  .fortune{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .fortune .f-item{border:1px solid var(--line);border-radius:18px;padding:22px;background:rgba(148,184,255,.04)}
+  .fortune .f-item .t{font-size:14px;color:var(--cyan);margin-bottom:10px;letter-spacing:1px}
+  .fortune .f-item p{font-size:13px;color:var(--txt-2);line-height:1.8}
+
+  .luck{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .luck .l-item{border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;align-items:center;gap:16px;background:rgba(148,184,255,.04)}
+  .luck .swatch{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,#46e0ff,#7c5cff)}
+  .luck .l-item .t{font-size:13px;color:var(--txt-2)}
+  .luck .l-item .v{font-size:20px;font-weight:700;margin-top:4px}
+  .advice{display:flex;flex-direction:column;gap:14px}
+  .advice .a-item{display:flex;gap:14px;font-size:14px;color:var(--txt-2);line-height:1.8}
+  .advice .a-item .n{flex:none;width:26px;height:26px;border-radius:9px;background:rgba(124,92,255,.15);color:var(--violet);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+
+  .btn-key{padding:9px 18px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--txt-2);font-size:14px;cursor:pointer;font-family:inherit;transition:.2s}
+  .btn-key:hover{color:var(--cyan);border-color:var(--line-hi)}
+
+  .modal-mask{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center}
+  .modal-mask.show{display:flex}
+  .modal{width:460px;border:1px solid var(--line-hi);border-radius:22px;background:linear-gradient(160deg,#0a1128,#070d1d);padding:32px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+  .modal h3{font-size:20px;font-weight:700;letter-spacing:2px;margin-bottom:6px}
+  .modal .sub{font-size:13px;color:var(--txt-2);line-height:1.7;margin-bottom:20px}
+  .modal .key-status{font-size:13px;color:var(--cyan);margin-bottom:14px;padding:10px 14px;border-radius:11px;border:1px solid var(--line);background:var(--card)}
+  .modal input{width:100%;height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:rgba(148,184,255,.05);color:var(--txt);font-size:14px;font-family:inherit;outline:none}
+  .modal input:focus{border-color:var(--line-hi)}
+  .modal .m-actions{margin-top:20px;display:flex;gap:12px;justify-content:flex-end}
+  .modal .m-btn{padding:11px 22px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:14px;cursor:pointer;font-family:inherit}
+  .modal .m-btn.primary{background:var(--grad);color:#040711;border:0;font-weight:700}
+</style>
+</head>
+<body>
+<div class="space"></div>
+
+<nav>
+  <div class="nav-left">
+    <div class="mark">✦</div>
+    <div class="name">星梦智能助手</div>
+    <div class="crumb">主页面 / 星座分析</div>
+  </div>
+  <div class="nav-right">
+    <a class="nav-link" href="home.html">← 返回主页</a>
+    <a class="nav-link" href="history.html">◷ 历史记录</a>
+    <button class="btn-key" onclick="openApiKeyModal()">⚙ API Key</button>
+    <div class="user-chip"><div class="avatar" id="avatar">?</div><span id="username">加载中…</span></div>
+    <button class="btn-logout" onclick="doLogout()">退出登录</button>
+  </div>
+</nav>
+
+<main>
+  <!-- 左侧表单 -->
+  <section class="panel">
+    <h2>出生信息填写</h2>
+    <p class="sub">带 <span style="color:var(--pink)">*</span> 为必填项。星座类型由出生日期按固定规则推算，其余内容由 AI 生成。</p>
+    <form id="zodiacForm" onsubmit="return submitForm(event)">
+      <div class="field">
+        <label>出生日期<span class="req">*</span></label>
+        <div class="date-row">
+          <select id="birthYear"><option value="">年</option></select>
+          <select id="birthMonth"><option value="">月</option></select>
+          <select id="birthDay"><option value="">日</option></select>
+        </div>
+        <span class="err" id="errBirth"></span>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>出生时间<span class="req">*</span></label>
+          <select id="birthHour">
+            <option value="">请选择</option>
+            <option value="0">0 点</option><option value="1">1 点</option><option value="2">2 点</option><option value="3">3 点</option>
+            <option value="4">4 点</option><option value="5">5 点</option><option value="6">6 点</option><option value="7">7 点</option>
+            <option value="8">8 点</option><option value="9">9 点</option><option value="10">10 点</option><option value="11">11 点</option>
+            <option value="12">12 点</option><option value="13">13 点</option><option value="14">14 点</option><option value="15">15 点</option>
+            <option value="16">16 点</option><option value="17">17 点</option><option value="18">18 点</option><option value="19">19 点</option>
+            <option value="20">20 点</option><option value="21">21 点</option><option value="22">22 点</option><option value="23">23 点</option>
+            <option value="unknown">不知道</option>
+          </select>
+          <span class="err" id="errHour"></span>
+        </div>
+        <div class="field">
+          <label>性别<span class="req">*</span></label>
+          <select id="gender"><option value="">请选择</option><option>男</option><option>女</option></select>
+          <span class="err" id="errGender"></span>
+        </div>
+      </div>
+      <div class="field">
+        <label>出生地点<span class="req">*</span></label>
+        <input type="text" id="birthPlace" placeholder="城市名，仅作为分析参考，不换算经纬度">
+        <span class="err" id="errPlace"></span>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>情感状态<span class="req">*</span></label>
+          <select id="emotion"><option value="">请选择</option><option>单身</option><option>恋爱</option><option>已婚</option></select>
+          <span class="err" id="errEmotion"></span>
+        </div>
+        <div class="field">
+          <label>职业身份<span class="req">*</span></label>
+          <input type="text" id="job" placeholder="自由填写，如：学生 / 设计师">
+          <span class="err" id="errJob"></span>
+        </div>
+      </div>
+      <div class="field">
+        <label>关注点<span class="req">*</span></label>
+        <select id="focus" onchange="toggleOther('focus','otherFocus')">
+          <option value="">请选择</option>
+          <option>性格</option><option>事业</option><option>感情</option><option>健康</option><option>其他</option>
+        </select>
+        <div class="extra-other" id="otherFocus">
+          <input type="text" id="otherFocusInput" placeholder="请自定义关注点">
+        </div>
+        <span class="err" id="errFocus"></span>
+      </div>
+      <button type="submit" class="btn-primary" id="btnSubmit" data-label="生成分析报告">生成分析报告</button>
+      <p class="tip">提交后 AI 分析需在 15 秒内返回；报告将自动保存至当前账号的历史记录。</p>
+    </form>
+  </section>
+
+  <!-- 右侧报告 -->
+  <section class="report" id="report">
+    <div class="empty">
+      <div class="empty-icon">✦</div>
+      <p>填写左侧出生信息并提交后，这里将展示你的专属星座分析报告</p>
+    </div>
+  </section>
+</main>
+
+<div class="modal-mask" id="apiKeyMask">
+  <div class="modal">
+    <h3>设置 DeepSeek API Key</h3>
+    <p class="sub">使用你自己的 DeepSeek API Key 来运行分析，不占用开发者的 key，可无限次使用。</p>
+    <div class="key-status" id="apiKeyStatus">加载中…</div>
+    <input type="password" id="apiKeyInput" placeholder="sk-... 粘贴你的 DeepSeek API Key">
+    <div class="m-actions">
+      <button class="m-btn" onclick="closeApiKeyModal()">取消</button>
+      <button class="m-btn primary" onclick="saveApiKey()">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_BASE = '';
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const escapeHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const ZODIAC_SYMBOLS = {
+  '白羊座':'♈','金牛座':'♉','双子座':'♊','巨蟹座':'♋',
+  '狮子座':'♌','处女座':'♍','天秤座':'♎','天蝎座':'♏',
+  '射手座':'♐','摩羯座':'♑','水瓶座':'♒','双鱼座':'♓'
+};
+
+/* ===== 填充日期下拉 ===== */
+(function initDate(){
+  const yearSel = $('birthYear');
+  for (let y = 2020; y >= 1940; y--){
+    const o = document.createElement('option'); o.value = y; o.textContent = y + ' 年'; yearSel.appendChild(o);
+  }
+  const monthSel = $('birthMonth');
+  for (let m = 1; m <= 12; m++){
+    const o = document.createElement('option'); o.value = m; o.textContent = m + ' 月'; monthSel.appendChild(o);
+  }
+  const daySel = $('birthDay');
+  for (let d = 1; d <= 31; d++){
+    const o = document.createElement('option'); o.value = d; o.textContent = d + ' 日'; daySel.appendChild(o);
+  }
+})();
+
+/* ===== 登录态 ===== */
+function renderUser(name){
+  $('username').textContent = name || '未登录';
+  $('avatar').textContent = (name || '?').charAt(0).toUpperCase();
+}
+function checkAuth(){
+  const token = localStorage.getItem('token');
+  if (!token){
+    location.href = 'index.html?redirect=' + encodeURIComponent(location.href);
+    return;
+  }
+  const localName = localStorage.getItem('username');
+  if (localName) renderUser(localName);
+  verifyMe(token);
+}
+async function verifyMe(token){
+  try {
+    const res = await fetch(`${API_BASE}/api/auth/me`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    const json = await res.json();
+    if (json.code === 0){
+      renderUser(json.data.username);
+      localStorage.setItem('username', json.data.username);
+    } else if (json.code === 401){
+      doLogout(false);
+    }
+  } catch (e) { /* 网络异常保留本地展示 */ }
+}
+async function doLogout(confirmFirst = true){
+  if (confirmFirst && !confirm('确定要退出登录吗？')) return;
+  const token = localStorage.getItem('token');
+  if (token){
+    try { await fetch(`${API_BASE}/api/auth/logout`, { method:'POST', headers:{ 'Authorization':`Bearer ${token}` } }); } catch(e){}
+  }
+  localStorage.removeItem('token');
+  localStorage.removeItem('username');
+  location.href = 'index.html';
+}
+
+/* ===== 表单 ===== */
+function toggleOther(selId, otherId){
+  $('otherFocus').classList.toggle('show', $('focus').value === '其他');
+}
+const ERR_IDS = ['errBirth','errHour','errGender','errPlace','errEmotion','errJob','errFocus'];
+const clearErrs = () => ERR_IDS.forEach(id => { $(id).textContent = ''; });
+const setErr = (id, msg) => { $(id).textContent = msg || ''; };
+const setLoading = (btn, loading) => {
+  btn.disabled = loading;
+  btn.textContent = loading ? '生成中…' : (btn.dataset.label || btn.textContent);
+};
+
+async function submitForm(e){
+  e.preventDefault();
+  clearErrs();
+
+  const year = $('birthYear').value;
+  const month = $('birthMonth').value;
+  const day = $('birthDay').value;
+  const hourVal = $('birthHour').value;
+  const place = $('birthPlace').value.trim();
+  const gender = $('gender').value;
+  const emotion = $('emotion').value;
+  const job = $('job').value.trim();
+  const focus = $('focus').value;
+  const otherFocus = $('otherFocusInput').value.trim();
+
+  let ok = true;
+  if (!year || !month || !day){ setErr('errBirth','请选择完整出生日期'); ok = false; }
+  if (!hourVal){ setErr('errHour','请选择出生时间'); ok = false; }
+  if (!gender){ setErr('errGender','请选择性别'); ok = false; }
+  if (!place){ setErr('errPlace','请填写出生地点'); ok = false; }
+  if (!emotion){ setErr('errEmotion','请选择情感状态'); ok = false; }
+  if (!job){ setErr('errJob','请填写职业身份'); ok = false; }
+  if (!focus){ setErr('errFocus','请选择关注点'); ok = false; }
+  else if (focus === '其他' && !otherFocus){ setErr('errFocus','请填写自定义关注点'); ok = false; }
+  if (!ok) return false;
+
+  const payload = {
+    birth_date: `${year}-${pad(month)}-${pad(day)}`,
+    birth_hour: hourVal === 'unknown' ? null : parseInt(hourVal, 10),
+    birth_place: place,
+    gender: gender,
+    emotion_status: emotion,
+    occupation: job,
+    focus: focus === '其他' ? otherFocus : focus
+  };
+  const token = localStorage.getItem('token');
+
+  const btn = $('btnSubmit');
+  setLoading(btn, true);
+  $('report').innerHTML = '<div class="empty"><div class="empty-icon">✦</div><p>AI 正在生成你的星座分析报告，请稍候…</p></div>';
+
+  try {
+    const res = await fetch(`${API_BASE}/api/zodiac/analyze`, {
+      method: 'POST',
+      headers: { 'Content-Type':'application/json', 'Authorization':`Bearer ${token}` },
+      body: JSON.stringify(payload)
+    });
+    const json = await res.json();
+    if (json.code === 0){
+      renderReport(json.data);
+    } else if (json.code === 401){
+      alert('登录已过期，请重新登录');
+      location.href = 'index.html?redirect=zodiac.html';
+    } else if (json.code === 400 && json.message && json.message.includes('API key')){
+      $('report').innerHTML = '<div class="empty"><div class="empty-icon">⚙</div><p>请先设置你的 DeepSeek API Key</p></div>';
+      openApiKeyModal();
+    } else {
+      $('report').innerHTML = `<div class="empty"><div class="empty-icon">⚠</div><p>${escapeHtml(json.message || '生成失败，请重试')}</p></div>`;
+    }
+  } catch (err){
+    $('report').innerHTML = '<div class="empty"><div class="empty-icon">⚠</div><p>网络异常，请确认后端服务已启动</p></div>';
+  } finally {
+    setLoading(btn, false);
+  }
+  return false;
+}
+
+/* ===== 渲染报告 ===== */
+function renderReport(data){
+  const c = data.content || {};
+  const sign = data.zodiac_sign || '';
+  const symbol = ZODIAC_SYMBOLS[sign] || '✦';
+  const tags = (c.tags || []).map(t => `<span>${escapeHtml(t)}</span>`).join('');
+  const advice = (c.advice || []).map((a, i) =>
+    `<div class="a-item"><div class="n">${i + 1}</div><span>${escapeHtml(a)}</span></div>`).join('');
+
+  $('report').innerHTML = `
+    <div class="report-head">
+      <div class="sigil">${symbol}</div>
+      <div class="meta">
+        <div class="tag">ZODIAC REPORT</div>
+        <h2>${escapeHtml(sign)}分析</h2>
+        <div class="range">已生成 · ${escapeHtml(data.created_at || '')}</div>
+      </div>
+      <div class="badge">AI 已生成</div>
+    </div>
+    <div class="section">
+      <h3><span class="bar"></span>${escapeHtml(c.title || '分析内容')}</h3>
+      <div class="traits">${tags}</div>
+      <p class="para">${escapeHtml(c.content || '')}</p>
+    </div>
+    <div class="section">
+      <h3><span class="bar"></span>幸运指引</h3>
+      <div class="luck">
+        <div class="l-item"><div class="swatch"></div><div><div class="t">幸运色</div><div class="v">${escapeHtml(c.lucky_color || '')}</div></div></div>
+        <div class="l-item"><div class="swatch"></div><div><div class="t">幸运数字</div><div class="v">${escapeHtml(c.lucky_number || '')}</div></div></div>
+      </div>
+    </div>
+    <div class="section">
+      <h3><span class="bar"></span>建议和提醒</h3>
+      <div class="advice">${advice}</div>
+    </div>`;
+}
+
+checkAuth();
+
+/* ===== API Key 设置 ===== */
+function openApiKeyModal(){
+  $('apiKeyMask').classList.add('show');
+  $('apiKeyInput').value = '';
+  loadApiKeyStatus();
+}
+function closeApiKeyModal(){
+  $('apiKeyMask').classList.remove('show');
+}
+async function loadApiKeyStatus(){
+  const token = localStorage.getItem('token');
+  try {
+    const res = await fetch(`${API_BASE}/api/auth/api-key`, { headers: { 'Authorization': `Bearer ${token}` } });
+    const json = await res.json();
+    if (json.code === 0 && json.data.has_key){
+      $('apiKeyStatus').textContent = '已设置 · ' + json.data.masked;
+    } else {
+      $('apiKeyStatus').textContent = '尚未设置 API Key';
+    }
+  } catch (e) { $('apiKeyStatus').textContent = '状态获取失败'; }
+}
+async function saveApiKey(){
+  const token = localStorage.getItem('token');
+  const key = $('apiKeyInput').value.trim();
+  if (!key){ alert('请输入 API Key'); return; }
+  try {
+    const res = await fetch(`${API_BASE}/api/auth/api-key`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      body: JSON.stringify({ api_key: key })
+    });
+    const json = await res.json();
+    if (json.code === 0){
+      alert('API Key 已保存');
+      closeApiKeyModal();
+    } else {
+      alert(json.message || '保存失败');
+    }
+  } catch (e) { alert('网络异常，保存失败'); }
+}
+</script>
+</body>
+</html>
